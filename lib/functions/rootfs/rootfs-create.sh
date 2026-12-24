@@ -79,15 +79,21 @@ function create_new_rootfs_cache_via_debootstrap() {
 	declare debootstrap_bin="" debootstrap_version="" debootstrap_wanted_dir="" debootstrap_default_script=""
 
 	display_alert "Preparing mmdebstrap" "for ${DISTRIBUTION}'s ${RELEASE}" "info"
-	declare debootstrap_name="mmdebstrap-debian-devel"
-	#FIXME: branch should be a variable eventually
-	GIT_FIXED_WORKDIR="${debootstrap_name}" \
-		fetch_from_repo "https://gitlab.mister-muffin.de/josch/mmdebstrap" "${debootstrap_name}" "${mmdebstrap_branch}"
-	debootstrap_wanted_dir="${SRC}/cache/sources/${debootstrap_name}"
-	debootstrap_version="$(sed 's/^## \[\([^]]*\)\].*/\1/; q' "${debootstrap_wanted_dir}/CHANGELOG.md")"
-	debootstrap_bin="${debootstrap_wanted_dir}/mmdebstrap"
+	if [[ "${APT_MMDEBSTRAP:-no}" == "yes" ]]; then
+		debootstrap_bin="$(command -v mmdebstrap || true)"
+		[[ -z "${debootstrap_bin}" ]] && exit_with_error "APT_MMDEBSTRAP=yes is set, but mmdebstrap is not installed"
+		debootstrap_version="$("${debootstrap_bin}" --version | awk '{print $2}')"
+	else
+		declare debootstrap_name="mmdebstrap-debian-devel"
+		#FIXME: branch should be a variable eventually
+		GIT_FIXED_WORKDIR="${debootstrap_name}" \
+			fetch_from_repo "https://gitlab.mister-muffin.de/josch/mmdebstrap" "${debootstrap_name}" "${mmdebstrap_branch}"
+		debootstrap_wanted_dir="${SRC}/cache/sources/${debootstrap_name}"
+		debootstrap_version="$(sed 's/^## \[\([^]]*\)\].*/\1/; q' "${debootstrap_wanted_dir}/CHANGELOG.md")"
+		debootstrap_bin="${debootstrap_wanted_dir}/mmdebstrap"
 
-	run_host_command_logged chmod a+x "${debootstrap_bin}"
+		run_host_command_logged chmod a+x "${debootstrap_bin}"
+	fi
 	display_alert "mmdebstrap version" "'${debootstrap_version}' for ${debootstrap_bin}" "info"
 
 	display_alert "Installing base system with ${#AGGREGATED_PACKAGES_DEBOOTSTRAP[@]} packages" "Stage 1/1" "info"

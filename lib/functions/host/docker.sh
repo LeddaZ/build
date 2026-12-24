@@ -687,6 +687,11 @@ function docker_cli_prepare_launch() {
 		DOCKER_ARGS+=("--env" "WT_SESSION=${WT_SESSION}")
 	fi
 
+	# Forward APT_MMDEBSTRAP when set in the environment.
+	if [[ -n "${APT_MMDEBSTRAP:-}" ]]; then
+		DOCKER_ARGS+=("--env" "APT_MMDEBSTRAP=${APT_MMDEBSTRAP}")
+	fi
+
 	# This will receive the mountpoint as $1 and the mountpoint vars in the environment.
 	function prepare_docker_args_for_mountpoint() {
 		local MOUNT_DIR="$1"

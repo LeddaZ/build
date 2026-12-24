@@ -237,6 +237,11 @@ function adaptative_prepare_host_dependencies() {
 		host_dependencies+=("core::apt-cacher-ng")
 	fi
 
+	# Install mmdebstrap from apt when requested.
+	if [[ "${APT_MMDEBSTRAP:-no}" == "yes" ]]; then
+		host_dependencies+=("core::mmdebstrap")
+	fi
+
 	### ARCH
 	declare wanted_arch="${target_arch:-"all"}"
 
